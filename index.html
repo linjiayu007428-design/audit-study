@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#104b42">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2211%22%20fill%3D%22%2315594e%22%2F%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%222.3%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M24%2029H10V10H25V14M14%2015H20M14%2020H16%22%2F%3E%3Ccircle%20cx%3D%2224.5%22%20cy%3D%2222%22%20r%3D%225.8%22%2F%3E%3Cpath%20d%3D%22m29%2026%204.5%205%22%20stroke%3D%22%23ffcf73%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <title>审计学基础 · 期末自习室</title>
 <style>*{box-sizing:border-box}html{scroll-padding-top:94px}body{--ink:#182f36;--muted:#52696a;--green:#155a4e;--paper:#fff;--line:#dce4e0;--gold:#edbb5c;--mint:#e6f3ee;--shadow:0 4px 15px #203b3405;margin:0;color:var(--ink);font:16px/1.76 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#f6f7f3}button,input,select,textarea{font:inherit;color:inherit}button,a,select,input[type=checkbox]{touch-action:manipulation}a{color:inherit;text-decoration:none}button,select{cursor:pointer}button{background:none;border:0;padding:0}button:disabled{cursor:default;opacity:.54}button:hover:not(:disabled),a:hover{filter:brightness(.93)}:focus-visible{outline:3px solid #d6a136;outline-offset:3px}
 h1,h2,h3,p,ol{margin:0}h1{font-size:clamp(26px,3vw,35px);letter-spacing:-.8px;line-height:1.3;font-weight:750}h2{font-size:21px;line-height:1.52}h3{font-size:17px;line-height:1.6}small,.small{font-size:13px}b,strong{font-weight:700}ol{padding-left:23px}li{margin:5px 0;padding-left:3px}li::marker{color:var(--green);font-weight:700}
@@ -30,7 +31,7 @@ let S={last:'2a',done:{},wrong:{},record:{},order:'learn',history:[],run:null,ex
 function memWarn(){$('warn').textContent='当前浏览器无法保存进度。请在普通浏览窗口打开，暂时不要刷新。'}
 try{Object.assign(S,JSON.parse(localStorage.getItem(key)||'{}'))}catch{memWarn()}
 function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{memWarn()}}
-const count=o=>Object.keys(o).length, shuffle=a=>{a=a.slice();for(let i=a.length-1;i;i--){if(i<0)break;let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const count=o=>Object.keys(o).length, shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('toast').style.display='none',2300)}
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 function btn(title,act,cls='primary',extra=''){return '<button class="'+cls+'" onclick="'+act+'" '+extra+'>'+title+'</button>'}
@@ -93,7 +94,7 @@ function learn(t){
  directory();if(t.c===8)calc();if(t.c===11)decide()
 }
 function calculator(){return `<details class="hint"><summary>动手算一遍　｜　审计风险计算器</summary>
-<div class="fields"><label>求哪个数<select id="target" onchange="calc()"><option>DR</option><option>AR</option><option>RMM</option></select></label>${['AR','RMM','DR'].map((k,i)=>'<label>'+['审计风险','重大错报风险','检查风险'][i]+' '+k+' (%)<input id="'+k+'" type="number" step="any" min="0" max="100" value="'+[4,40,10][i]+'" oninput="calc()"></label>').join('')}</div><p id="formula"></p><div class="sub">按百分数输入，例如 4 表示 4%。试着把 RMM 从 40 改成 80，观察 DR 的变化。</div></details>`}
+<div class="fields"><label>求哪个数<select id="target" onchange="calc()"><option>DR</option><option>AR</option><option>RMM</option></select></label>${['AR','RMM','DR'].map((k,i)=>'<label>'+['审计风险','重大错报风险','检查风险'][i]+' '+k+' (%)<input id="'+k+'" type="number" step="any" min="0" max="100" value="'+[4,40,10][i]+'" oninput="calc()"></label>').join('')}</div><p id="formula"></p><div class="sub">按百分数输入，例如 4 表示 4%。求 DR 时，把 RMM 从 40 改成 80，观察结果的变化。</div></details>`}
 function calc(){
  let k=$('target').value,keys=['AR','RMM','DR'],[a,r,d]=keys.map(z=>$(z).valueAsNumber),v=k==='AR'?r*d/100:k==='DR'?100*a/r:100*a/d
  keys.forEach(z=>$(z).disabled=z===k)
@@ -143,7 +144,8 @@ function quick(k){
 function startRun(ids,name,lesson=''){
  if(!ids.length)return toast('暂时没有可练习的题目')
  let start=()=>{S.run={ids,name,lesson,at:0,answers:{},scores:{},open:false,marks:[]};save();go('run')}
- if(S.run&&!S.run.finished&&Object.keys(S.run.answers).length&&S.run.ids.join()!==ids.join())choose('切换练习？','新练习会替换上次未完成的练习。已经记录的错题和掌握进度会保留。',start,'切换练习')
+ if(S.run&&!S.run.finished&&Object.keys(S.run.answers).length&&S.run.ids.join()===ids.join())return go('run')
+ if(S.run&&!S.run.finished&&Object.keys(S.run.answers).length)choose('切换练习？','新练习会替换上次未完成的练习。已经记录的错题和掌握进度会保留。',start,'切换练习')
  else start()
 }
 function normal(v){return String(v).normalize('NFKC').trim().replace(/[\s,，。%]+/g,'').toLowerCase()}
@@ -172,7 +174,7 @@ function inputPart(q,r,locked=false){
  }).join('')
  if(locked)return '<div class="sub textans">你的作答　'+e(a||'口述或未填写')+'</div>'
  let kind=q.t==='填空'
- return kind?'<input id="ans" aria-label="填空回答" autocomplete="off" placeholder="请输入答案" value="'+e(a)+'" oninput="setVal(this.value)">':'<textarea aria-label="我的答案" placeholder="先写出关键词和步骤，再对照参考答案。练习时也可以口述后自评。" oninput="setVal(this.value)">'+e(a)+'</textarea>'
+ return kind?'<input id="ans" aria-label="填空回答" autocomplete="off" placeholder="请输入答案" value="'+e(a)+'" oninput="setVal(this.value)">':'<textarea aria-label="我的答案" placeholder="'+(location.hash==='#exam'?'写下答案与步骤。交卷后逐条自评，留空计 0 分。':'先写出关键词和步骤，再对照参考答案。练习时也可以口述后自评。')+'" oninput="setVal(this.value)">'+e(a)+'</textarea>'
 }
 function setVal(a){let exam=location.hash==='#exam',r=exam?S.exam:S.run,id=r.ids[r.at];r.answers[id]=a;save();if(exam)examProgress()}
 function selectAnswer(k){
